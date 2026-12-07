@@ -1,0 +1,9 @@
+model,true,car,motorcycle,bus,truck,missed
+yolov8n.pt,car,41075,2,53,215,9966
+yolov8n.pt,bus,130,1,5537,136,713
+yolov8n.pt,van,2084,0,113,351,941
+yolov8n.pt,others,579,1,199,631,215
+yolo11n.pt,car,40850,2,34,150,10275
+yolo11n.pt,bus,176,0,5062,210,1069
+yolo11n.pt,van,2010,0,71,417,991
+yolo11n.pt,others,465,0,219,742,199

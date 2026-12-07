@@ -1,0 +1,24 @@
+layer,part,module,inputs,repeats,output,stride,params
+0,backbone,Conv,-1,1,16 x 320 x 320,2.0,464
+1,backbone,Conv,-1,1,32 x 160 x 160,4.0,4672
+2,backbone,C2f,-1,1,32 x 160 x 160,4.0,7360
+3,backbone,Conv,-1,1,64 x 80 x 80,8.0,18560
+4,backbone,C2f,-1,2,64 x 80 x 80,8.0,49664
+5,backbone,Conv,-1,1,128 x 40 x 40,16.0,73984
+6,backbone,C2f,-1,2,128 x 40 x 40,16.0,197632
+7,backbone,Conv,-1,1,256 x 20 x 20,32.0,295424
+8,backbone,C2f,-1,1,256 x 20 x 20,32.0,460288
+9,backbone,SPPF,-1,1,256 x 20 x 20,32.0,164608
+10,neck (top-down),Upsample,-1,1,256 x 40 x 40,16.0,0
+11,neck (top-down),Concat,"[-1, 6]",1,384 x 40 x 40,16.0,0
+12,neck (top-down),C2f,-1,1,128 x 40 x 40,16.0,148224
+13,neck (top-down),Upsample,-1,1,128 x 80 x 80,8.0,0
+14,neck (top-down),Concat,"[-1, 4]",1,192 x 80 x 80,8.0,0
+15,neck (top-down),C2f,-1,1,64 x 80 x 80,8.0,37248
+16,neck (bottom-up),Conv,-1,1,64 x 40 x 40,16.0,36992
+17,neck (bottom-up),Concat,"[-1, 12]",1,192 x 40 x 40,16.0,0
+18,neck (bottom-up),C2f,-1,1,128 x 40 x 40,16.0,123648
+19,neck (bottom-up),Conv,-1,1,128 x 20 x 20,32.0,147712
+20,neck (bottom-up),Concat,"[-1, 9]",1,384 x 20 x 20,32.0,0
+21,neck (bottom-up),C2f,-1,1,256 x 20 x 20,32.0,493056
+22,head,Detect,"[15, 18, 21]",1,"P3, P4, P5 boxes + classes",,897664

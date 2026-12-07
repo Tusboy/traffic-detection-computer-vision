@@ -1,0 +1,16 @@
+condition,true,correct,misnamed,missed
+cloudy,bus,55.8,11.9,32.3
+cloudy,car,90.9,0.1,9.0
+cloudy,others,13.8,33.5,52.8
+cloudy,van,45.3,46.0,8.7
+night,bus,78.4,3.5,18.1
+night,car,68.8,0.3,30.9
+night,others,6.3,29.5,64.3
+night,van,36.9,48.1,14.9
+rainy,bus,87.0,3.3,9.7
+rainy,car,70.8,0.4,28.8
+rainy,others,3.1,91.7,5.1
+rainy,van,32.0,32.9,35.1
+sunny,bus,91.0,2.4,6.5
+sunny,car,93.8,0.3,5.9
+sunny,van,61.4,33.2,5.4

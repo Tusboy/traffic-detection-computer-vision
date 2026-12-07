@@ -1,0 +1,18 @@
+,0
+ultralytics,8.4.174
+torch,2.14.1+cu126
+gpu,NVIDIA GeForce RTX 4060 Laptop GPU
+cpu,AMD Ryzen 9 7945HX with Radeon Graphics
+python,3.14.3
+os,Windows-11-10.0.26300-SP0
+quick_mode,False
+frame_step,10
+eval_sequences,40
+detrac_frames,5625
+protocol,raw frames; drop preds/GT with IoA>0.5 in ignored regions; class-agnostic
+classes_headline,"COCO 2,3,5,7"
+imgsz_headline,640
+conf,0.001
+nms_iou,0.7
+max_det,300
+bootstrap,"1000 resamples of whole sequences (stratified by weather), seed 0"

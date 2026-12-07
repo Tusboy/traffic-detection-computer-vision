@@ -1,0 +1,17 @@
+label,imgsz,device,ms_per_frame,FPS
+E0_yolov8n_zeroshot_640,640,GPU,7.96,125.6
+E0_yolov8n_zeroshot_640,640,CPU,17.2,58.1
+E0_yolov8n_zeroshot_960,960,GPU,7.41,135.0
+E0_yolov8n_zeroshot_960,960,CPU,26.02,38.4
+E0_yolo11n_zeroshot_640,640,GPU,8.75,114.3
+E0_yolo11n_zeroshot_640,640,CPU,18.58,53.8
+E0_yolo11n_zeroshot_960,960,GPU,8.71,114.8
+E0_yolo11n_zeroshot_960,960,CPU,27.17,36.8
+C0_default_640,640,GPU,7.38,135.4
+C0_default_640,640,CPU,17.04,58.7
+C1_noaug_640,640,GPU,7.27,137.5
+C1_noaug_640,640,CPU,16.05,62.3
+C2_cctv_640,640,GPU,7.65,130.7
+C2_cctv_640,640,CPU,16.97,58.9
+C3_default_960,960,GPU,7.67,130.4
+C3_default_960,960,CPU,28.02,35.7

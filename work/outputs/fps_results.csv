@@ -1,0 +1,5 @@
+model,device,hardware,frames,ms_per_frame,FPS
+yolov8n.pt,GPU,"NVIDIA GeForce RTX 4060 Laptop GPU, PyTorch 2.14.1+cu126, batch 1, 640 px",200,7.39,135.3
+yolo11n.pt,GPU,"NVIDIA GeForce RTX 4060 Laptop GPU, PyTorch 2.14.1+cu126, batch 1, 640 px",200,9.0,111.1
+yolov8n.pt,CPU,"AMD Ryzen 9 7945HX with Radeon Graphics, PyTorch 2.14.1+cu126, batch 1, 640 px",50,20.21,49.5
+yolo11n.pt,CPU,"AMD Ryzen 9 7945HX with Radeon Graphics, PyTorch 2.14.1+cu126, batch 1, 640 px",50,21.12,47.4

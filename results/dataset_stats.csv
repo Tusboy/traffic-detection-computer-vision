@@ -1,0 +1,5 @@
+dataset,condition,frames,boxes,gt_in_ignored,small,medium,large,boxes_per_frame,small_pct
+UA-DETRAC,cloudy,1283,21149,1698,1707,15724,3718,16.5,8.1
+UA-DETRAC,night,1851,16980,1268,370,10754,5856,9.2,2.2
+UA-DETRAC,rainy,1292,22032,1677,1963,14074,5995,17.1,8.9
+UA-DETRAC,sunny,1199,8240,815,754,5391,2095,6.9,9.2

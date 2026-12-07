@@ -1,0 +1,7 @@
+name,epochs_run,best_epoch,val_mAP50,val_mAP50-95 (4-class mean),time
+C0_default_640,28,13,0.87329,0.62726,finished 2026-12-06 22:52 in 25.6 min
+C1_noaug_640,23,8,0.66891,0.46647,finished 2026-12-06 23:14 in 6.2 min
+C2_cctv_640,50,40,0.85353,0.63947,finished 2026-12-07 00:00 in 45.9 min
+C3_default_960,50,45,0.8569,0.62847,finished 2026-12-07 01:40 in 100.0 min
+C0_default_640_s1,31,16,0.84706,0.62815,finished 2026-12-07 02:10 in 30.3 min
+C0_default_640_s2,34,19,0.87588,0.65099,finished 2026-12-07 02:42 in 31.7 min
