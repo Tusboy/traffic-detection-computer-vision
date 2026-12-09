@@ -135,7 +135,7 @@ If time runs short, keep C0, C1, C2 and C3 (seed 0) first, then add the seed rep
 
 From the zero-shot baseline you need:
 - `data/ua-detrac/` (with `DETRAC-Images`, `DETRAC-Train-Annotations-XML` and `DETRAC-Test-Annotations-XML`)
-- `work/detrac_yolo_eval/samples.csv`, the test frame list made by the baseline notebook
+- `work/detrac_yolo_eval/samples.csv`, the test frame list (image, label, weather; every 10th frame of the 40 test videos), made by `prepare_test_set.ipynb`
 
 `yolov8n.pt` and `yolo11n.pt` download automatically.
 
@@ -2290,7 +2290,7 @@ print("upload these and paste the links into README.md / the report:", sorted(p.
 readme = SUB / "README.md"
 if not readme.exists():
     readme.write_text("# FCVG101 coursework - vehicle detection on UA-DETRAC\n\n"
-                      "Run order: zero_shot_baseline.ipynb -> finetune_yolo_uadetrac.ipynb -> task3_classical_cv.ipynb\n"
+                      "Run order: prepare_test_set.ipynb -> finetune_yolo_uadetrac.ipynb -> task3_classical_cv.ipynb\n"
                       "Smoke test first: set FT_SMOKE=1 before starting Jupyter.\n\nTrained weights (links):\n- C0: <link>\n- BEST: <link>\n")
 
 def strip_outputs(nb_path):
@@ -2302,7 +2302,7 @@ def strip_outputs(nb_path):
 
 zip_path = SUB / "submission_code.zip"
 with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-    for nb in ("zero_shot_baseline.ipynb", "finetune_yolo_uadetrac.ipynb", "task3_classical_cv.ipynb"):
+    for nb in ("prepare_test_set.ipynb", "zero_shot_baseline.ipynb", "finetune_yolo_uadetrac.ipynb", "task3_classical_cv.ipynb"):
         if (PROJECT / nb).exists():
             z.writestr(nb, strip_outputs(PROJECT / nb))
     if (PROJECT / "architecture_figures.py").exists():               # the script that draws the model figures
