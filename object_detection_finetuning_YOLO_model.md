@@ -1894,6 +1894,8 @@ It prints every detection (class, confidence, box) and the time taken.
 
 For the submission, set `DEMO_WEIGHTS_URL` to the *direct-download* link of your shared `best.pt` (Step 11). The cell then downloads the weights, so it runs on a marker's machine without your `runs/` folder.
 
+**Live video demo:** `python live_demo.py` plays unseen test videos (default `MVI_39311` sunny, then `MVI_40761` night) with zero-shot YOLOv8n and the fine-tuned BEST side by side, live on the GPU, showing boxes, vehicles per class and ms per frame. `--ignored` shades the regions UA-DETRAC does not score; `--save demo.mp4 --no-window` records a backup video. Keys: space = pause, n = next video, q = quit.
+
 ```python
 DEMO_WEIGHTS_URL = ""        # e.g. a GitHub release or Hugging Face "resolve" link to best.pt (direct download)
 DEMO_IMAGE = ""              # optional path to your own traffic photo
