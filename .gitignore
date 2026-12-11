@@ -12,3 +12,6 @@ __pycache__/
 
 # Local Claude Code session files
 .claude/
+
+# Recorded demo video (~46 MB): kept locally as the live-demo backup; frames in results/demo/ are committed
+results/demo/*.mp4

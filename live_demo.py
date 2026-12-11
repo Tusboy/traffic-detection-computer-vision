@@ -1,7 +1,8 @@
 """Live demo: zero-shot YOLOv8n (COCO) vs fine-tuned YOLOv8n (BEST = C2) side by side on unseen traffic video.
 
-Both models see the same frame at the same settings (640 px, confidence 0.25), so any difference on screen
-comes from fine-tuning alone. Default source: UA-DETRAC test videos, which were never used for training,
+Both models see the same frame at the same settings, so any difference on screen comes from fine-tuning
+alone: 640 px, confidence 0.25 and class-agnostic NMS, the settings of the notebook's label evaluation and
+failure gallery (the mAP evaluation uses confidence 0.001 to draw the full precision-recall curve). Default source: UA-DETRAC test videos, which were never used for training,
 validation or model selection.
 
 Examples (run from the project folder):
@@ -191,15 +192,16 @@ def main():
         if frame is None:
             continue
         for m, cls in ((zs, VEHICLE_COCO_IDS), (ft, None)):          # warm-up: CUDA init is not counted
-            m.predict(frame, imgsz=args.imgsz, conf=args.conf, classes=cls, device=args.device, verbose=False)
+            m.predict(frame, imgsz=args.imgsz, conf=args.conf, classes=cls, agnostic_nms=True, device=args.device, verbose=False)
         while frame is not None:
             t_frame = time.perf_counter()
             if not paused:
                 t0 = time.perf_counter()
                 r_zs = zs.predict(frame, imgsz=args.imgsz, conf=args.conf, classes=VEHICLE_COCO_IDS,
-                                  device=args.device, verbose=False)[0]
+                                  agnostic_nms=True, device=args.device, verbose=False)[0]   # one box per vehicle
                 t1 = time.perf_counter()
-                r_ft = ft.predict(frame, imgsz=args.imgsz, conf=args.conf, device=args.device, verbose=False)[0]
+                r_ft = ft.predict(frame, imgsz=args.imgsz, conf=args.conf, agnostic_nms=True, device=args.device,
+                                  verbose=False)[0]
                 t2 = time.perf_counter()
                 ms_zs, ms_ft = 1000 * (t1 - t0), 1000 * (t2 - t1)
                 ema = {k: v if k not in ema else 0.9 * ema[k] + 0.1 * v for k, v in (('zs', ms_zs), ('ft', ms_ft))}
