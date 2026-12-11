@@ -1,0 +1,11 @@
+protocol,condition,n_videos,n_frames,gt_boxes_scored,gt_small_scored,pct_small
+"box protocol (class-agnostic, vans included): AP_small denominator used by every bootstrap",sunny,8,1199,7425,347,4.67
+"box protocol (class-agnostic, vans included): AP_small denominator used by every bootstrap",cloudy,11,1283,19451,1239,6.37
+"box protocol (class-agnostic, vans included): AP_small denominator used by every bootstrap",rainy,9,1292,20355,926,4.55
+"box protocol (class-agnostic, vans included): AP_small denominator used by every bootstrap",night,12,1851,15712,254,1.62
+"box protocol (class-agnostic, vans included): AP_small denominator used by every bootstrap",all,40,5625,62943,2766,4.39
+3-class label protocol (van ground truth removed),sunny,8,1199,7052,339,4.81
+3-class label protocol (van ground truth removed),cloudy,11,1283,18191,1199,6.59
+3-class label protocol (van ground truth removed),rainy,9,1292,18740,813,4.34
+3-class label protocol (van ground truth removed),night,12,1851,15471,254,1.64
+3-class label protocol (van ground truth removed),all,40,5625,59454,2605,4.38

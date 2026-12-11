@@ -1,0 +1,26 @@
+# Extra analyses for the report (results/extra/)
+
+These scripts produce every file in `results/extra/`. They do not contain their own copies of the evaluation code: `nbcode.py` executes the relevant cells of `finetune_yolo_uadetrac.ipynb`, so the matching, AP and bootstrap functions (`evaluate`, `prep`, `ap_from`, `compare`) are exactly the notebook's. They read the cached evaluation records in `results/finetune/records/` and never change existing files in `results/finetune/`.
+
+Run every script **from the project folder** (where the notebook is). The UA-DETRAC dataset must be in `data/ua-detrac/` (not in the repository; see `.gitignore`).
+
+| Order | Script | Output in `results/extra/` | Time |
+|---|---|---|---|
+| 1 | `python extra_analyses/run_counts.py` | `small_box_counts.csv` (#3), `MVI_40892_profile.csv` | a few minutes, CPU |
+| 2 | `python extra_analyses/run_ignored.py` | `ignored_region_effect.csv` (#4) | about 10 minutes, needs the GPU |
+| 3 | `python extra_analyses/run_boot.py` | `boot_raw.json` (all bootstrap rows for #5 to #7) | about 90 minutes, 13 CPU processes |
+| 4 | `python extra_analyses/collect.py` | `sensitivity_drop_MVI_40892.csv` (#5), `h1_seeds.csv` (#6), `e0_960_vs_c0.csv` (#7) | seconds |
+
+`boot_raw.json` is committed, so step 4 can rebuild the #5 to #7 tables without repeating the 90-minute bootstrap.
+
+## What each analysis measures
+
+- **#3** Number of ground-truth boxes that are actually scored on the test set after the ignored-region filter, and how many are small (area at most 32 x 32 px), per weather. Given for the box protocol (vans included: the AP_small denominator of every bootstrap) and for the 3-class label protocol (van ground truth removed).
+- **#4** For zero-shot YOLOv8n 640 and BEST (C2): predictions and ground truth before and after the ignored-region filter (IoA > 0.5 removed), at confidence 0.001 and 0.25, and mAP50-95 / AP_small with and without the filter. The run with the filter reproduces the reported numbers (checked in the script).
+- **#5** The main paired comparisons recomputed without test video MVI_40892 (rainy; 24.3% of all scored small boxes), next to the 40-video results, with a flag where the significance changes.
+- **#6** The H1 comparison (zero-shot YOLOv8n 640 vs fine-tuned C0) for C0 seeds 1 and 2, with seed 0 from `results/finetune/comparisons.csv` and the mean and SD of the three seeds.
+- **#7** Zero-shot YOLOv8n at 960 px vs fine-tuned C0 at 640 px, overall and per weather.
+
+## Protocol
+
+#4 to #7 use the notebook's box protocol, the one behind every confidence interval in the report: class-agnostic NMS, confidence 0.001, up to 300 detections, vans counted as vehicles, ignored-region filter (keep IoA at most 0.5) on predictions and ground truth, small = area at most 32^2, paired bootstrap over whole videos stratified by weather, 1,000 resamples, seed 0. In `ap_from`, mAP50-95 counts the top 100 detections per image; mAP50 and AP_small count up to 300.
