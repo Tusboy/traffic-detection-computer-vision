@@ -82,7 +82,7 @@ These are written to `results/finetune/`:
   - the figures `configs_bar.png`, `weather_bar.png`, `training_curves.png`, `confusion_zeroshot_vs_best.png`, `qualitative_small.png`, `failure_gallery.png` and `inference_demo.png`
   - optionally `forgetting_coco.csv`
 - **Task 3:** `results/task3/*.png`.
-- **Submission:** `configs/*.yaml`, `weights_to_share/` and `submission_code.zip`.
+- **Submission:** `submission/code.zip`, built by `make_submission.py` (code, notebooks without outputs, run settings, split, result tables).
 
 ### Time budget (the brief's ~60 h)
 
@@ -200,7 +200,7 @@ Expected: `GPU: NVIDIA GeForce RTX 4060 Laptop GPU`. Copy this line into the rep
 
 ### Configuration
 
-Setting the environment variable `FT_SMOKE=1` runs a tiny version of every step into `work/finetune_smoke/`: 2 training videos, 1 epoch and about 100 test frames. Use it to check the pipeline in minutes before the real run.
+Setting the environment variable `FT_SMOKE=1` runs a tiny version of every step into `work/finetune_smoke/`: 2 training videos and 1 validation video, 1 epoch and about 100 test frames. Use it to check the pipeline in minutes before the real run.
 
 ```python
 SMOKE = os.environ.get("FT_SMOKE") == "1"
@@ -2267,56 +2267,16 @@ What to write in the report:
 
 ---
 
-## Step 11: Submission package (ZIP ≤ 5 MB, weights as links)
+## Step 11: Submission package (ZIP ≤ 5 MB)
 
-The ZIP must contain only **code and configuration**. Images, datasets and weights do not fit in 5 MB.
-- **Weights:** upload each `best.pt` you report (about 6 MB each) somewhere public and put the links in the report and the README.
-  - Options: a GitHub release, Hugging Face, or Google Drive with "anyone with the link".
-  - Test every link in a logged-out browser window.
-- **Notebooks:** they go into the ZIP **without outputs**, which keeps the size small. The report and `results/` already hold the figures.
+The ZIP holds only **code and configuration**; datasets, images and weights do not fit in 5 MB.
+- **Built by `make_submission.py`** (project folder). It writes `submission/code.zip` with every `.py` file, every notebook **without outputs** (stripped in memory; the notebooks themselves are not changed), `requirements.txt`, `README.md`, `extra_analyses/README.md`, each run's `runs/finetune/<run>/args.yaml`, the train/validation split as `configs/split.json`, and every `results/**/*.csv`. It prints the size and stops with an error above 5 MB.
+- **Weights:** every run's `best.pt` and `last.pt` are in the GitHub repository under `runs/finetune/<run>/weights/`; cite the repository link in the report.
+- **Notebooks:** the report and `results/` already hold the figures, so the ZIP needs no outputs.
 
 ```python
-SUB = PROJECT / "submission"; SUB.mkdir(exist_ok=True)
-CFG_DIR = OUT / "configs"; CFG_DIR.mkdir(exist_ok=True)
-for e in EXPERIMENTS:                                   # exact training settings of every run, as Ultralytics recorded them
-    a = RUNS / e["name"] / "args.yaml"
-    if a.exists():
-        shutil.copy(a, CFG_DIR / f"{e['name']}.yaml")
-SHARE = OUT / "weights_to_share"; SHARE.mkdir(exist_ok=True)
-for e in EXPERIMENTS:
-    b = RUNS / e["name"] / "weights" / "best.pt"
-    if b.exists() and not e.get("seed"):
-        shutil.copy(b, SHARE / f"{e['name']}_best.pt")
-print("upload these and paste the links into README.md / the report:", sorted(p.name for p in SHARE.glob("*.pt")))
-
-readme = SUB / "README.md"
-if not readme.exists():
-    readme.write_text("# FCVG101 coursework - vehicle detection on UA-DETRAC\n\n"
-                      "Run order: prepare_test_set.ipynb -> finetune_yolo_uadetrac.ipynb -> task3_classical_cv.ipynb\n"
-                      "Smoke test first: set FT_SMOKE=1 before starting Jupyter.\n\nTrained weights (links):\n- C0: <link>\n- BEST: <link>\n")
-
-def strip_outputs(nb_path):
-    nb = json.loads(Path(nb_path).read_text(encoding="utf-8"))
-    for c in nb["cells"]:
-        if c["cell_type"] == "code":
-            c["outputs"], c["execution_count"] = [], None
-    return json.dumps(nb, indent=1)
-
-zip_path = SUB / "submission_code.zip"
-with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-    for nb in ("prepare_test_set.ipynb", "zero_shot_baseline.ipynb", "finetune_yolo_uadetrac.ipynb", "task3_classical_cv.ipynb"):
-        if (PROJECT / nb).exists():
-            z.writestr(nb, strip_outputs(PROJECT / nb))
-    if (PROJECT / "architecture_figures.py").exists():               # the script that draws the model figures
-        z.write(PROJECT / "architecture_figures.py", "architecture_figures.py")
-    for f in sorted(CFG_DIR.glob("*.yaml")):
-        z.write(f, f"configs/{f.name}")
-    z.write(TRAIN_DIR / "split.json", "configs/split.json")
-    z.write(readme, "README.md")
-    for f in sorted(OUT.glob("*.csv")):
-        z.write(f, f"results/{f.name}")
-size = zip_path.stat().st_size / 1e6
-print(f"{zip_path}: {size:.2f} MB"); assert size < 5, "ZIP over 5 MB - remove large files"
+import subprocess
+subprocess.run([sys.executable, str(PROJECT / "make_submission.py")], check=True, cwd=PROJECT)   # -> submission/code.zip
 ```
 
 ---

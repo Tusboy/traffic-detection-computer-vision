@@ -1,0 +1,13 @@
+file,status,numeric_cells,numeric_diffs,max_abs_diff,text_diffs,examples
+zero_shot_results.csv,identical,108,0,0.0,0,
+protocol_comparison.csv,identical,48,0,0.0,0,
+sensitivity_results.csv,identical,432,0,0.0,0,
+bootstrap_ci.csv,identical,168,0,0.0,0,
+dataset_stats.csv,identical,32,0,0.0,0,
+table2.csv,identical,42,0,0.0,0,
+fps_results.csv,differs,12,8,3.4,0,
+environment.csv,identical,8,0,0.0,0,
+classification_map.csv,differs,16,6,1e-05,0,
+classification_accuracy.csv,differs,40,9,1.0,0,
+classification_confusion.csv,differs,40,2,1.0,0,
+table2b_classification.csv,differs,30,6,1e-05,1,"r1c12: '[0.965, 0.981]' -> '[0.964, 0.981]'"

@@ -15,3 +15,6 @@ __pycache__/
 
 # Recorded demo video (~46 MB): kept locally as the live-demo backup; frames in results/demo/ are committed
 results/demo/*.mp4
+
+# Submission ZIP (built by make_submission.py)
+submission/

@@ -1,0 +1,61 @@
+# Vehicle detection in traffic CCTV: YOLOv8n fine-tuned on UA-DETRAC
+
+FCVG101 coursework, application area B (object detection). The project compares COCO-pretrained YOLOv8n and YOLO11n used zero-shot with YOLOv8n fine-tuned on UA-DETRAC in several controlled configurations, and adds classical computer vision and optical flow (Task 3). Every model is scored on the same 5,625 test frames (every 10th frame of the 40 official test videos) with COCO metrics and bootstrap confidence intervals over whole videos.
+
+## Installation
+
+Tested with Python 3.14.3 on Windows 11 with an NVIDIA RTX 4060 Laptop GPU (8 GB).
+
+```
+pip install -r requirements.txt
+```
+
+`requirements.txt` pins the exact versions used, including the CUDA 12.6 build of PyTorch.
+
+## Dataset
+
+UA-DETRAC is not included in this repository: it is about 12 GB and its licence does not allow redistribution.
+
+1. Download the Kaggle dataset `bratjay/ua-detrac-orig` (needs a Kaggle account and API token):
+   ```
+   kaggle datasets download -d bratjay/ua-detrac-orig -p data/ua-detrac --unzip
+   ```
+2. The result must be `data/ua-detrac/` containing `DETRAC-Images`, `DETRAC-Train-Annotations-XML` and `DETRAC-Test-Annotations-XML` (the notebooks search inside these folders, so an extra level of nesting is fine).
+
+`zero_shot_baseline.ipynb` is only a Google Colab helper for downloading and checking the dataset on Colab; it is not needed locally.
+
+## Run order
+
+Run everything from this folder.
+
+| Step | File | What it does | Main outputs |
+|---|---|---|---|
+| 1 | `prepare_test_set.ipynb` | Samples every 10th frame of the 40 test videos, writes YOLO labels and the test frame list | `work/detrac_yolo_eval/samples.csv` |
+| 2 | `finetune_yolo_uadetrac.ipynb` | Tasks 1 and 2: dataset analysis, leakage-free split, data pipeline, fine-tuning of all configurations, evaluation with bootstrap CIs, figures, error analysis, inference demo | `runs/finetune/`, `results/finetune/` |
+| 3 | `zero_shot_evaluation.ipynb` | Zero-shot baseline: fair vs masked protocol, sensitivity, bootstrap CIs, speed, qualitative figures, class labels | `results/` (zero_shot_*, protocol_comparison, table2, classification_*, ...) |
+| 4 | `task3_classical_cv.ipynb` | Task 3: calibration, homography, filtering, frequency domain, gradients, keypoints, optical flow (CPU) | `results/task3/` |
+| 5 | `live_demo.py` | Live side-by-side demo, zero-shot vs fine-tuned, on unseen video | window, optional MP4 |
+| 6 | `extra_analyses/` | Extra checks cited in the report (see `extra_analyses/README.md`) | `results/extra/` |
+
+**Smoke test first.** Start Jupyter (or VS Code) from a terminal where `FT_SMOKE=1` is set to run a tiny version of `finetune_yolo_uadetrac.ipynb` (2 training videos and 1 validation video, 1 epoch, about 100 test frames) in `work/finetune_smoke/`:
+```
+$env:FT_SMOKE = "1"; code .
+```
+For the real run, start again without `FT_SMOKE`. The six core training runs take about 4.3 hours on the RTX 4060.
+
+**Live demo** (needs the dataset for the default test videos, or any video file / webcam):
+```
+python live_demo.py
+python live_demo.py --video my_clip.mp4
+python live_demo.py --save demo.mp4 --no-window
+```
+
+## Trained weights
+
+The weights of every run are in this repository at `runs/finetune/<run>/weights/best.pt` (and `last.pt`). The best configuration on validation is `C2_cctv_640`. Each run's exact training settings are in `runs/finetune/<run>/args.yaml`.
+
+## Other files
+
+- `object_detection_finetuning_YOLO_model.md`: the step-by-step guide the notebooks were built from, with the reasoning behind each choice.
+- `architecture_figures.py`: draws the model architecture figures used in the report.
+- `make_submission.py`: builds the code ZIP for submission (`submission/code.zip`, at most 5 MB).
