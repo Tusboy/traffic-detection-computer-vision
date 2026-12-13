@@ -59,3 +59,4 @@ The weights of every run are in this repository at `runs/finetune/<run>/weights/
 - `object_detection_finetuning_YOLO_model.md`: the step-by-step guide the notebooks were built from, with the reasoning behind each choice.
 - `architecture_figures.py`: draws the model architecture figures used in the report.
 - `make_submission.py`: builds the code ZIP for submission (`submission/code.zip`, at most 5 MB).
+- `results/zero_shot_regen/`: a full re-run of `zero_shot_evaluation.ipynb` as a reproducibility check. `comparison_with_original.csv` compares it cell by cell with the original files in `results/`: all restored tables are identical (apart from FPS timing), and the reconstructed class-label tables differ only by one boundary vehicle and ≤ 0.001.

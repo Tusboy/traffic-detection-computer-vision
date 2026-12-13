@@ -1,6 +1,6 @@
 # Coursework Guide (FCVG101): Fine-Tuning YOLOv8n on UA-DETRAC Traffic CCTV
 
-This guide covers the whole FCVG101 coursework for application area **B, Object Detection** (vehicle detection in traffic CCTV), and for every part it explains what to do and why. It builds on the zero-shot baseline you already have (`zero_shot_baseline.ipynb`, `results/baseline_report.md`).
+This guide covers the whole FCVG101 coursework for application area **B, Object Detection** (vehicle detection in traffic CCTV), and for every part it explains what to do and why. It builds on the zero-shot baseline (`zero_shot_evaluation.ipynb`, `results/baseline_report.md`); `zero_shot_baseline.ipynb` is only a Colab helper for downloading the dataset.
 
 ## Overview
 
@@ -1892,7 +1892,7 @@ This runs the final model on **previously unseen** images:
 
 It prints every detection (class, confidence, box) and the time taken.
 
-For the submission, set `DEMO_WEIGHTS_URL` to the *direct-download* link of your shared `best.pt` (Step 11). The cell then downloads the weights, so it runs on a marker's machine without your `runs/` folder.
+To run this cell without the `runs/` folder (for example on a marker's machine), set `DEMO_WEIGHTS_URL` to the direct-download link of the weights in the GitHub repository, for BEST: `https://github.com/Tusboy/traffic-detection-computer-vision/raw/main/runs/finetune/C2_cctv_640/weights/best.pt`. The cell then downloads them.
 
 **Live video demo:** `python live_demo.py` plays unseen test videos (default `MVI_39311` sunny, then `MVI_40761` night) with zero-shot YOLOv8n and the fine-tuned BEST side by side, live on the GPU, showing boxes, vehicles per class and ms per frame. `--ignored` shades the regions UA-DETRAC does not score; `--save demo.mp4 --no-window` records a backup video. Keys: space = pause, n = next video, q = quit.
 
