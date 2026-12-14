@@ -1,0 +1,5 @@
+video,frame,model,vehicles,per_class
+MVI_39311,61,zero-shot,18,"car 16, bus 1, truck 1"
+MVI_39311,61,fine-tuned,16,"car 14, van 1, bus 1"
+MVI_40761,221,zero-shot,11,car 11
+MVI_40761,221,fine-tuned,5,car 5

@@ -1,0 +1,2 @@
+frames,orb_keypoints_frame1,matches_after_ratio_test,ransac_inliers,vehicle_boxes_frame1,inliers_inside_vehicle_boxes,homography_tx_px,homography_ty_px,median_inlier_dx_px,median_inlier_dy_px
+MVI_40141 img00001 vs img00026 (1 s apart),1000,529,471,9,0,-0.27179369678217136,-4.3366656086041155,0.0,-4.3199920654296875

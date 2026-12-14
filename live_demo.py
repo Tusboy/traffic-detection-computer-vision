@@ -12,6 +12,9 @@ Examples (run from the project folder):
     python live_demo.py --video 0                        # webcam
     python live_demo.py --save demo.mp4 --no-window      # record a backup video without opening a window
 
+At the end it writes <stats-dir>/demo_timing.csv (mean and median ms per frame per model, per video and overall)
+and <stats-dir>/demo_figure_counts.csv (vehicles found by each model at the frames used for the report figure).
+
 Keys in the window: space = pause / resume, n = next video, q or Esc = quit.
 """
 import argparse
@@ -33,6 +36,8 @@ VEHICLE_COCO_IDS = [2, 3, 5, 7]          # COCO car, motorcycle, bus, truck: the
 COLOURS = {"car": (60, 180, 75), "bus": (0, 130, 255), "van": (230, 50, 230), "others": (0, 215, 255),
            "truck": (0, 215, 255), "motorcycle": (255, 200, 0)}                 # BGR
 HEADER = 64                                                                     # pixels of text above each panel
+FIGURE_FRAMES = [("MVI_39311", 61), ("MVI_40761", 221)]                       # frames of the report figure (C.40)
+REPORT_FRAMES = 300                                                             # the report's timing used 300 frames per video
 
 
 def image_root():
@@ -174,6 +179,7 @@ def main():
     ap.add_argument("--max-frames", type=int, default=0, help="stop each video after this many frames (0 = all)")
     ap.add_argument("--fps", type=float, default=25, help="playback speed cap; 0 = as fast as possible")
     ap.add_argument("--width", type=int, default=1800, help="maximum window width in pixels")
+    ap.add_argument("--stats-dir", default=str(PROJECT / "results" / "demo"), help="where the timing and count CSVs go")
     args = ap.parse_args()
 
     if not Path(args.fine_tuned).exists():
@@ -181,7 +187,7 @@ def main():
     zs, ft = YOLO(args.zero_shot), YOLO(args.fine_tuned)
     img_root = image_root()
     viewer = None if args.no_window else make_viewer("Zero-shot vs fine-tuned YOLOv8n", args.width)
-    writer, totals, quit_all = None, {"zs": [], "ft": []}, False
+    writer, totals, quit_all, log = None, {"zs": [], "ft": []}, False, []
     print(f"device {args.device} | left {Path(args.zero_shot).name} (COCO) | right {Path(args.fine_tuned)}")
 
     for source in args.video:
@@ -212,6 +218,9 @@ def main():
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2, cv2.LINE_AA)
                 totals["zs"].append((ms_zs, sum(c_zs.values())))
                 totals["ft"].append((ms_ft, sum(c_ft.values())))
+                for model, ms, cnt in (("zero-shot", ms_zs, c_zs), ("fine-tuned", ms_ft, c_ft)):
+                    log.append({"video": source, "frame": n + 1, "model": model, "ms": ms, "vehicles": sum(cnt.values()),
+                                "per_class": ", ".join(f"{k} {v}" for k, v in cnt.most_common())})
                 if args.save:
                     if writer is None:
                         size = (both.shape[1], both.shape[0])         # fixed by the first frame
@@ -250,6 +259,28 @@ def main():
             ms, cnt = np.array(totals[k]).T
             print(f"{name:10}: {len(ms)} frames | {ms.mean():.1f} ms/frame ({1000 / ms.mean():.0f} FPS) "
                   f"| {cnt.mean():.1f} vehicles per frame")
+    if log:
+        write_stats(log, args)
+
+
+def write_stats(log, args):
+    """demo_timing.csv and demo_figure_counts.csv in --stats-dir."""
+    import pandas as pd
+    d = pd.DataFrame(log); out = Path(args.stats_dir); out.mkdir(parents=True, exist_ok=True)
+    scopes = [(v, d[d.video == v]) for v in d.video.unique()] + [("all videos", d)]
+    scopes.append((f"first {REPORT_FRAMES} frames of each video (report setting)", d[d.frame <= REPORT_FRAMES]))
+    rows = []
+    for scope, s in scopes:
+        for model, g in s.groupby("model", sort=False):
+            rows.append({"scope": scope, "model": model, "frames": len(g), "mean_ms": round(g.ms.mean(), 2),
+                         "median_ms": round(g.ms.median(), 2), "fps_from_mean": round(1000 / g.ms.mean(), 1),
+                         "vehicles_per_frame": round(g.vehicles.mean(), 2), "device": args.device, "imgsz": args.imgsz,
+                         "conf": args.conf, "nms": "class-agnostic"})
+    pd.DataFrame(rows).to_csv(out / "demo_timing.csv", index=False)
+    figs = d[[(v, f) in FIGURE_FRAMES for v, f in zip(d.video, d.frame)]][["video", "frame", "model", "vehicles", "per_class"]]
+    if len(figs):
+        figs.to_csv(out / "demo_figure_counts.csv", index=False)
+    print("wrote", out / "demo_timing.csv", "and", out / "demo_figure_counts.csv" if len(figs) else "(figure frames not played)")
 
 
 if __name__ == "__main__":

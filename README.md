@@ -33,7 +33,7 @@ Run everything from this folder.
 | 1 | `prepare_test_set.ipynb` | Samples every 10th frame of the 40 test videos, writes YOLO labels and the test frame list | `work/detrac_yolo_eval/samples.csv` |
 | 2 | `finetune_yolo_uadetrac.ipynb` | Tasks 1 and 2: dataset analysis, leakage-free split, data pipeline, fine-tuning of all configurations, evaluation with bootstrap CIs, figures, error analysis, inference demo | `runs/finetune/`, `results/finetune/` |
 | 3 | `zero_shot_evaluation.ipynb` | Zero-shot baseline: fair vs masked protocol, sensitivity, bootstrap CIs, speed, qualitative figures, class labels | `results/` (zero_shot_*, protocol_comparison, table2, classification_*, ...) |
-| 4 | `task3_classical_cv.ipynb` | Task 3: calibration, homography, filtering, frequency domain, gradients, keypoints, optical flow (CPU) | `results/task3/` |
+| 4 | `task3_classical_cv.ipynb` | Task 3: calibration, homography, filtering, frequency domain, gradients, keypoints, optical flow (CPU) | `results/task3/` (figures, `calibration.json`, `A6_matching_stats.csv`) |
 | 5 | `live_demo.py` | Live side-by-side demo, zero-shot vs fine-tuned, on unseen video | window, optional MP4 |
 | 6 | `extra_analyses/` | Extra checks cited in the report (see `extra_analyses/README.md`) | `results/extra/` |
 
@@ -49,6 +49,7 @@ python live_demo.py
 python live_demo.py --video my_clip.mp4
 python live_demo.py --save demo.mp4 --no-window
 ```
+At the end the demo writes `results/demo/demo_timing.csv` (mean and median ms per frame for each model, per video and overall, plus the first 300 frames of each video, the setting quoted in the report) and `results/demo/demo_figure_counts.csv` (vehicles found by each model at the two frames of the report figure). `--stats-dir` changes where they go.
 
 ## Trained weights
 

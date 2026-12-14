@@ -10,6 +10,8 @@ Run every script **from the project folder** (where the notebook is). The UA-DET
 | 2 | `python extra_analyses/run_ignored.py` | `ignored_region_effect.csv` (#4) | about 10 minutes, needs the GPU |
 | 3 | `python extra_analyses/run_boot.py` | `boot_raw.json` (all bootstrap rows for #5 to #7) | about 90 minutes, 13 CPU processes |
 | 4 | `python extra_analyses/collect.py` | `sensitivity_drop_MVI_40892.csv` (#5), `h1_seeds.csv` (#6), `e0_960_vs_c0.csv` (#7) | seconds |
+| 5 | `python extra_analyses/run_resolution.py` | `zeroshot_resolution.csv`, `boot_raw_resolution.json` (zero-shot 640 vs 960 px) | about 1 to 1.5 hours, 10 CPU processes |
+| 6 | `python extra_analyses/run_empty_frames.py` | `empty_frames.csv` (training/validation frames with no box left) | seconds |
 
 `boot_raw.json` is committed, so step 4 can rebuild the #5 to #7 tables without repeating the 90-minute bootstrap.
 
@@ -20,6 +22,8 @@ Run every script **from the project folder** (where the notebook is). The UA-DET
 - **#5** The main paired comparisons recomputed without test video MVI_40892 (rainy; 24.3% of all scored small boxes), next to the 40-video results, with a flag where the significance changes.
 - **#6** The H1 comparison (zero-shot YOLOv8n 640 vs fine-tuned C0) for C0 seeds 1 and 2, with seed 0 from `results/finetune/comparisons.csv` and the mean and SD of the three seeds.
 - **#7** Zero-shot YOLOv8n at 960 px vs fine-tuned C0 at 640 px, overall and per weather.
+- **Resolution** Zero-shot YOLOv8n and YOLO11n at 960 px vs the same model at 640 px, overall and per weather (difference = 960 − 640).
+- **Empty frames** Converted training and validation frames whose label file is empty after the ignored-region filter (needs `work/detrac_train_yolo/`).
 
 ## Protocol
 

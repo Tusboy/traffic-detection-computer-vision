@@ -1,0 +1,9 @@
+scope,model,frames,mean_ms,median_ms,fps_from_mean,vehicles_per_frame,device,imgsz,conf,nms
+MVI_39311,zero-shot,1505,10.43,10.32,95.9,24.81,0,640,0.25,class-agnostic
+MVI_39311,fine-tuned,1505,9.28,9.25,107.8,24.79,0,640,0.25,class-agnostic
+MVI_40761,zero-shot,2030,10.11,10.12,98.9,8.06,0,640,0.25,class-agnostic
+MVI_40761,fine-tuned,2030,8.8,8.89,113.7,1.75,0,640,0.25,class-agnostic
+all videos,zero-shot,3535,10.24,10.21,97.6,15.19,0,640,0.25,class-agnostic
+all videos,fine-tuned,3535,9.0,9.05,111.1,11.56,0,640,0.25,class-agnostic
+first 300 frames of each video (report setting),zero-shot,600,10.52,10.45,95.1,15.43,0,640,0.25,class-agnostic
+first 300 frames of each video (report setting),fine-tuned,600,9.3,9.31,107.5,10.35,0,640,0.25,class-agnostic
