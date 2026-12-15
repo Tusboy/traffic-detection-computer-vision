@@ -12,6 +12,7 @@ Run every script **from the project folder** (where the notebook is). The UA-DET
 | 4 | `python extra_analyses/collect.py` | `sensitivity_drop_MVI_40892.csv` (#5), `h1_seeds.csv` (#6), `e0_960_vs_c0.csv` (#7) | seconds |
 | 5 | `python extra_analyses/run_resolution.py` | `zeroshot_resolution.csv`, `boot_raw_resolution.json` (zero-shot 640 vs 960 px) | about 1 to 1.5 hours, 10 CPU processes |
 | 6 | `python extra_analyses/run_empty_frames.py` | `empty_frames.csv` (training/validation frames with no box left) | seconds |
+| 7 | `python extra_analyses/run_fp_breakdown.py` | `fp_breakdown.csv`, `recall_by_size.csv`, `fp_breakdown.png` (false-positive types and recall by size) | about 15 minutes, needs the GPU |
 
 `boot_raw.json` is committed, so step 4 can rebuild the #5 to #7 tables without repeating the 90-minute bootstrap.
 
@@ -24,6 +25,7 @@ Run every script **from the project folder** (where the notebook is). The UA-DET
 - **#7** Zero-shot YOLOv8n at 960 px vs fine-tuned C0 at 640 px, overall and per weather.
 - **Resolution** Zero-shot YOLOv8n and YOLO11n at 960 px vs the same model at 640 px, overall and per weather (difference = 960 − 640).
 - **Empty frames** Converted training and validation frames whose label file is empty after the ignored-region filter (needs `work/detrac_train_yolo/`).
+- **False positives and recall by size** For C2 (BEST), zero-shot YOLOv8n 640 and C0 (seed 0), at confidence 0.25 on the test set after the ignored-region filter: predictions are matched to ground truth with the notebook's `greedy_match` (IoU at least 0.5, each ground-truth box once, highest score first). Each unmatched prediction is a *duplicate* (IoU at least 0.5 with a box already taken), a *localisation* error (best IoU 0.1 to 0.5) or *background* (best IoU below 0.1). Split by weather and by size of the predicted box (small at most 32^2, medium at most 96^2, large above, on the 960 x 540 frame); recall is split by size of the ground-truth box. The saved match records hold no box coordinates, so the script recomputes the predictions with the notebook's `yolo_predictor` and first checks that `match_records` on them reproduces every saved record exactly. It also checks its counts against `ignored_region_effect.csv`, `small_box_counts.csv` and the label pairs behind `results/finetune/error_breakdown.csv`. `--plot-only` redraws the figure from the CSV.
 
 ## Protocol
 
