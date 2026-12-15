@@ -51,6 +51,12 @@ python live_demo.py --save demo.mp4 --no-window
 ```
 At the end the demo writes `results/demo/demo_timing.csv` (mean and median ms per frame for each model, per video and overall, plus the first 300 frames of each video, the setting quoted in the report) and `results/demo/demo_figure_counts.csv` (vehicles found by each model at the two frames of the report figure). `--stats-dir` changes where they go.
 
+**Clip from outside UA-DETRAC.** "Bustling Urban Traffic at Busy Intersection", Phát Trương, Pexels, 2026, https://www.pexels.com/video/bustling-urban-traffic-at-busy-intersection-39119259/ (Pexels License). Download the 1920×1080 version and save it as `data/ood/clip.mp4` (the video is not in the repository). Then:
+```
+python live_demo.py --video data/ood/clip.mp4 --save results/demo/ood_demo.mp4 --no-window --stats-prefix ood --snap-frames 96 192
+```
+This writes `results/demo/ood_timing.csv`, the side-by-side images `ood_frame_1.png` / `ood_frame_2.png` (frames 96 and 192, about 1/3 and 2/3 of the 288-frame clip, fixed before the run) and their per-class counts in `ood_frame_counts.csv`. Source, licence and clip details are in `results/demo/ood_source.txt`. The clip has no ground truth, so it gives a qualitative comparison only.
+
 ## Trained weights
 
 The weights of every run are in this repository at `runs/finetune/<run>/weights/best.pt` (and `last.pt`). The best configuration on validation is `C2_cctv_640`. Each run's exact training settings are in `runs/finetune/<run>/args.yaml`.

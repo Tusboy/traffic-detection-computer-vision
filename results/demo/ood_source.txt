@@ -1,0 +1,27 @@
+Out-of-distribution demo clip (not part of UA-DETRAC)
+
+Title:    Bustling Urban Traffic at Busy Intersection
+Author:   Phát Trương
+Source:   Pexels, 2026
+URL:      https://www.pexels.com/video/bustling-urban-traffic-at-busy-intersection-39119259/
+Licence:  Pexels License (free to use; attribution not required, given here anyway)
+
+File used:     1920x1080 version from Pexels (16646409_1920_1080_25fps.mp4), saved as data/ood/clip.mp4
+               (not committed: data/ is git-ignored)
+Clip:          1920x1080, 25 fps, 288 frames (11.5 s). Daytime, elevated view of a roundabout with
+               many motorcycles, cars, taxis and buses.
+
+Command:
+  python live_demo.py --video data/ood/clip.mp4 --save results/demo/ood_demo.mp4 --no-window --stats-prefix ood --snap-frames 96 192
+
+Settings:      same as the UA-DETRAC demo: 640 px, confidence 0.25, class-agnostic NMS, GPU (RTX 4060 Laptop).
+               Zero-shot = yolov8n.pt (COCO classes car, motorcycle, bus, truck); fine-tuned = C2_cctv_640 best.pt
+               (UA-DETRAC classes car, bus, van, others; no motorcycle class).
+               Inference runs on the full 1920x1080 frame; panels are drawn at 960 px wide.
+
+Frames shown:  ood_frame_1.png = frame 96, ood_frame_2.png = frame 192 (1-based, as printed on the image).
+               Rule fixed before the run: the frames closest to 1/3 and 2/3 of the clip (round(288/3), round(2*288/3)).
+
+Outputs:       ood_timing.csv (ms per frame per model), ood_frame_counts.csv (vehicles per class at the two frames),
+               ood_frame_1.png, ood_frame_2.png. The recording ood_demo.mp4 is kept locally (results/demo/*.mp4 is git-ignored).
+No ground truth exists for this clip, so no AP is computed; the comparison is qualitative.

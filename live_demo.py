@@ -11,9 +11,14 @@ Examples (run from the project folder):
     python live_demo.py --video my_clip.mp4              # any traffic video file
     python live_demo.py --video 0                        # webcam
     python live_demo.py --save demo.mp4 --no-window      # record a backup video without opening a window
+    python live_demo.py --video data/ood/clip.mp4 --save results/demo/ood_demo.mp4 --no-window \
+        --stats-prefix ood --snap-frames 96 192         # clip from outside UA-DETRAC (see results/demo/ood_source.txt)
 
-At the end it writes <stats-dir>/demo_timing.csv (mean and median ms per frame per model, per video and overall)
-and <stats-dir>/demo_figure_counts.csv (vehicles found by each model at the frames used for the report figure).
+At the end it writes <stats-dir>/<prefix>_timing.csv (mean and median ms per frame per model, per video and overall)
+and <stats-dir>/<prefix>_figure_counts.csv (vehicles found by each model at the frames used for the report figure);
+<prefix> is "demo" unless --stats-prefix is given. With --snap-frames it also saves the side-by-side image at those
+frames as <prefix>_frame_<i>.png and their per-class vehicle counts as <prefix>_frame_counts.csv.
+Frames wider than 960 px (e.g. 1080p clips) are drawn at 960 px per panel; the models still see the full frame.
 
 Keys in the window: space = pause / resume, n = next video, q or Esc = quit.
 """
@@ -38,6 +43,12 @@ COLOURS = {"car": (60, 180, 75), "bus": (0, 130, 255), "van": (230, 50, 230), "o
 HEADER = 64                                                                     # pixels of text above each panel
 FIGURE_FRAMES = [("MVI_39311", 61), ("MVI_40761", 221)]                       # frames of the report figure (C.40)
 REPORT_FRAMES = 300                                                             # the report's timing used 300 frames per video
+PANEL_MAX_W = 960                                                               # drawn width per panel (UA-DETRAC is 960 px)
+VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv"}
+
+
+def is_file_or_cam(source):
+    return source.isdigit() or Path(source).suffix.lower() in VIDEO_EXT
 
 
 def image_root():
@@ -57,7 +68,7 @@ def ignored_boxes(name):
 
 def frames(source, img_root):
     """Yield BGR frames from a UA-DETRAC video name (folder of JPGs), a video file, or a webcam index."""
-    if source.isdigit() or Path(source).suffix.lower() in {".mp4", ".avi", ".mov", ".mkv"}:
+    if is_file_or_cam(source):
         cap = cv2.VideoCapture(int(source) if source.isdigit() else source)
         if not cap.isOpened():
             raise SystemExit(f"cannot open {source}")
@@ -80,15 +91,17 @@ def frames(source, img_root):
 
 def draw_panel(frame, result, title, ms, shade):
     """Boxes + a header with the model name, vehicles per class and the model's own inference time."""
-    img = frame.copy()
+    scale = min(1.0, PANEL_MAX_W / frame.shape[1])                  # draw large frames smaller; boxes scaled to match
+    img = frame.copy() if scale == 1.0 else cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
     if shade:
         overlay = img.copy()
         for l, t, w, h in shade:
+            l, t, w, h = (v * scale for v in (l, t, w, h))
             cv2.rectangle(overlay, (int(l), int(t)), (int(l + w), int(t + h)), (90, 90, 90), -1)
         img = cv2.addWeighted(overlay, 0.55, img, 0.45, 0)
     names = result.names
     counts = Counter()
-    for (x1, y1, x2, y2), c, s in zip(result.boxes.xyxy.cpu().numpy().astype(int),
+    for (x1, y1, x2, y2), c, s in zip((result.boxes.xyxy.cpu().numpy() * scale).astype(int),
                                       result.boxes.cls.cpu().numpy().astype(int), result.boxes.conf.cpu().numpy()):
         name = names[c]
         counts[name] += 1
@@ -180,6 +193,9 @@ def main():
     ap.add_argument("--fps", type=float, default=25, help="playback speed cap; 0 = as fast as possible")
     ap.add_argument("--width", type=int, default=1800, help="maximum window width in pixels")
     ap.add_argument("--stats-dir", default=str(PROJECT / "results" / "demo"), help="where the timing and count CSVs go")
+    ap.add_argument("--stats-prefix", default="demo", help="file name prefix of the CSVs and snapshots")
+    ap.add_argument("--snap-frames", type=int, nargs="+", default=[],
+                    help="frame numbers (1-based, as shown on screen) to save as <prefix>_frame_<i>.png")
     args = ap.parse_args()
 
     if not Path(args.fine_tuned).exists():
@@ -190,8 +206,15 @@ def main():
     writer, totals, quit_all, log = None, {"zs": [], "ft": []}, False, []
     print(f"device {args.device} | left {Path(args.zero_shot).name} (COCO) | right {Path(args.fine_tuned)}")
 
+    snaps = []                                                         # (video, frame, model, counts) at --snap-frames
     for source in args.video:
         shade = ignored_boxes(source) if args.ignored and not source.isdigit() else []
+        label = Path(source).name if is_file_or_cam(source) and not source.isdigit() else source
+        fps_out = 25
+        if is_file_or_cam(source) and not source.isdigit():           # keep the clip's own frame rate in the MP4
+            cap = cv2.VideoCapture(source)
+            fps_out = cap.get(cv2.CAP_PROP_FPS) or 25
+            cap.release()
         paused, n, ema = False, 0, {}                                  # ema: smoothed ms shown on screen
         stream = frames(source, img_root)
         frame = next(stream, None)
@@ -214,17 +237,25 @@ def main():
                 left, c_zs = draw_panel(frame, r_zs, "Zero-shot YOLOv8n (COCO weights)", ema["zs"], shade)
                 right, c_ft = draw_panel(frame, r_ft, "Fine-tuned YOLOv8n (C2, UA-DETRAC)", ema["ft"], shade)
                 both = np.hstack([left, np.full((left.shape[0], 6, 3), 255, np.uint8), right])
-                cv2.putText(both, f"{source}  frame {n + 1}", (10, both.shape[0] - 10),
+                cv2.putText(both, f"{label}  frame {n + 1}", (10, both.shape[0] - 10),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2, cv2.LINE_AA)
                 totals["zs"].append((ms_zs, sum(c_zs.values())))
                 totals["ft"].append((ms_ft, sum(c_ft.values())))
                 for model, ms, cnt in (("zero-shot", ms_zs, c_zs), ("fine-tuned", ms_ft, c_ft)):
-                    log.append({"video": source, "frame": n + 1, "model": model, "ms": ms, "vehicles": sum(cnt.values()),
+                    log.append({"video": label, "frame": n + 1, "model": model, "ms": ms, "vehicles": sum(cnt.values()),
                                 "per_class": ", ".join(f"{k} {v}" for k, v in cnt.most_common())})
+                if n + 1 in args.snap_frames:
+                    out = Path(args.stats_dir); out.mkdir(parents=True, exist_ok=True)
+                    idx = args.snap_frames.index(n + 1) + 1
+                    png = out / f"{args.stats_prefix}_frame_{idx}.png"
+                    cv2.imwrite(str(png), both)
+                    for model, cnt in (("zero-shot", c_zs), ("fine-tuned", c_ft)):
+                        snaps.append({"image": png.name, "video": label, "frame": n + 1, "model": model,
+                                      "vehicles": sum(cnt.values()), **{f"n_{k}": v for k, v in sorted(cnt.items())}})
                 if args.save:
                     if writer is None:
                         size = (both.shape[1], both.shape[0])         # fixed by the first frame
-                        writer = cv2.VideoWriter(args.save, cv2.VideoWriter_fourcc(*"mp4v"), 25, size)
+                        writer = cv2.VideoWriter(args.save, cv2.VideoWriter_fourcc(*"mp4v"), fps_out, size)
                     writer.write(both if (both.shape[1], both.shape[0]) == size else cv2.resize(both, size))
                 n += 1
             if viewer:
@@ -260,15 +291,17 @@ def main():
             print(f"{name:10}: {len(ms)} frames | {ms.mean():.1f} ms/frame ({1000 / ms.mean():.0f} FPS) "
                   f"| {cnt.mean():.1f} vehicles per frame")
     if log:
-        write_stats(log, args)
+        write_stats(log, args, snaps)
 
 
-def write_stats(log, args):
-    """demo_timing.csv and demo_figure_counts.csv in --stats-dir."""
+def write_stats(log, args, snaps=()):
+    """<prefix>_timing.csv, <prefix>_figure_counts.csv and (with --snap-frames) <prefix>_frame_counts.csv."""
     import pandas as pd
     d = pd.DataFrame(log); out = Path(args.stats_dir); out.mkdir(parents=True, exist_ok=True)
+    p = args.stats_prefix
     scopes = [(v, d[d.video == v]) for v in d.video.unique()] + [("all videos", d)]
-    scopes.append((f"first {REPORT_FRAMES} frames of each video (report setting)", d[d.frame <= REPORT_FRAMES]))
+    if d.frame.max() > REPORT_FRAMES:                                  # only meaningful for videos longer than that
+        scopes.append((f"first {REPORT_FRAMES} frames of each video (report setting)", d[d.frame <= REPORT_FRAMES]))
     rows = []
     for scope, s in scopes:
         for model, g in s.groupby("model", sort=False):
@@ -276,11 +309,18 @@ def write_stats(log, args):
                          "median_ms": round(g.ms.median(), 2), "fps_from_mean": round(1000 / g.ms.mean(), 1),
                          "vehicles_per_frame": round(g.vehicles.mean(), 2), "device": args.device, "imgsz": args.imgsz,
                          "conf": args.conf, "nms": "class-agnostic"})
-    pd.DataFrame(rows).to_csv(out / "demo_timing.csv", index=False)
+    pd.DataFrame(rows).to_csv(out / f"{p}_timing.csv", index=False)
+    print("wrote", out / f"{p}_timing.csv")
     figs = d[[(v, f) in FIGURE_FRAMES for v, f in zip(d.video, d.frame)]][["video", "frame", "model", "vehicles", "per_class"]]
     if len(figs):
-        figs.to_csv(out / "demo_figure_counts.csv", index=False)
-    print("wrote", out / "demo_timing.csv", "and", out / "demo_figure_counts.csv" if len(figs) else "(figure frames not played)")
+        figs.to_csv(out / f"{p}_figure_counts.csv", index=False)
+        print("wrote", out / f"{p}_figure_counts.csv")
+    if snaps:
+        s = pd.DataFrame(snaps)
+        cls = sorted(c for c in s.columns if c.startswith("n_"))
+        s[cls] = s[cls].fillna(0).astype(int)
+        s[["image", "video", "frame", "model", "vehicles"] + cls].to_csv(out / f"{p}_frame_counts.csv", index=False)
+        print("wrote", out / f"{p}_frame_counts.csv", "and", ", ".join(s.image.unique()))
 
 
 if __name__ == "__main__":

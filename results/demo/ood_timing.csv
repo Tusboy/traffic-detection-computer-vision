@@ -1,0 +1,5 @@
+scope,model,frames,mean_ms,median_ms,fps_from_mean,vehicles_per_frame,device,imgsz,conf,nms
+clip.mp4,zero-shot,288,10.84,10.79,92.3,21.36,0,640,0.25,class-agnostic
+clip.mp4,fine-tuned,288,9.51,9.56,105.1,11.43,0,640,0.25,class-agnostic
+all videos,zero-shot,288,10.84,10.79,92.3,21.36,0,640,0.25,class-agnostic
+all videos,fine-tuned,288,9.51,9.56,105.1,11.43,0,640,0.25,class-agnostic

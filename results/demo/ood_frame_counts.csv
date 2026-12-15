@@ -1,0 +1,5 @@
+image,video,frame,model,vehicles,n_bus,n_car,n_motorcycle,n_truck,n_van
+ood_frame_1.png,clip.mp4,96,zero-shot,21,1,11,8,1,0
+ood_frame_1.png,clip.mp4,96,fine-tuned,13,1,11,0,0,1
+ood_frame_2.png,clip.mp4,192,zero-shot,19,1,10,8,0,0
+ood_frame_2.png,clip.mp4,192,fine-tuned,9,1,7,0,0,1
