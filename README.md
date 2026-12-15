@@ -35,7 +35,7 @@ Run everything from this folder.
 | 3 | `zero_shot_evaluation.ipynb` | Zero-shot baseline: fair vs masked protocol, sensitivity, bootstrap CIs, speed, qualitative figures, class labels | `results/` (zero_shot_*, protocol_comparison, table2, classification_*, ...) |
 | 4 | `task3_classical_cv.ipynb` | Task 3: calibration, homography, filtering, frequency domain, gradients, keypoints, optical flow (CPU) | `results/task3/` (figures, `calibration.json`, `A6_matching_stats.csv`) |
 | 5 | `live_demo.py` | Live side-by-side demo, zero-shot vs fine-tuned, on unseen video | window, optional MP4 |
-| 6 | `extra_analyses/` | Extra checks cited in the report (see `extra_analyses/README.md`), including false-positive types and recall by box size (`run_fp_breakdown.py`, about 15 minutes on the GPU) | `results/extra/` (e.g. `fp_breakdown.csv`, `recall_by_size.csv`, `fp_breakdown.png`) |
+| 6 | `extra_analyses/` | Extra checks cited in the report (see `extra_analyses/README.md`), including false-positive types and recall by box size (`run_fp_breakdown.py`, about 15 minutes on the GPU) and the fine-tuned models tested at the other input size (`run_cross_resolution.py`, about 30 minutes GPU + 1 hour CPU) | `results/extra/` (e.g. `fp_breakdown.csv`, `recall_by_size.csv`, `fp_breakdown.png`, `cross_resolution.csv`, `cross_resolution_ci.csv`, `records/`) |
 
 **Smoke test first.** Start Jupyter (or VS Code) from a terminal where `FT_SMOKE=1` is set to run a tiny version of `finetune_yolo_uadetrac.ipynb` (2 training videos and 1 validation video, 1 epoch, about 100 test frames) in `work/finetune_smoke/`:
 ```
