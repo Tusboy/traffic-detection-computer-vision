@@ -32,7 +32,7 @@ Run everything from this folder.
 |---|---|---|---|
 | 1 | `prepare_test_set.ipynb` | Samples every 10th frame of the 40 test videos, writes YOLO labels and the test frame list | `work/detrac_yolo_eval/samples.csv` |
 | 2 | `finetune_yolo_uadetrac.ipynb` | Tasks 1 and 2: dataset analysis, leakage-free split, data pipeline, fine-tuning of all configurations, evaluation with bootstrap CIs, figures, error analysis, inference demo | `runs/finetune/`, `results/finetune/` |
-| 3 | `zero_shot_evaluation.ipynb` | Zero-shot baseline: fair vs masked protocol, sensitivity, bootstrap CIs, speed, qualitative figures, class labels | `results/` (zero_shot_*, protocol_comparison, table2, classification_*, ...) |
+| 3 | `zero_shot_evaluation.ipynb` | Zero-shot baseline: raw-frame vs masked protocol, sensitivity, bootstrap CIs, speed, qualitative figures, class labels | `results/` (zero_shot_*, protocol_comparison, table2, classification_*, ...) |
 | 4 | `task3_classical_cv.ipynb` | Task 3: calibration, homography, filtering, frequency domain, gradients, keypoints, optical flow (CPU) | `results/task3/` (figures, `calibration.json`, `A6_matching_stats.csv`) |
 | 5 | `live_demo.py` | Live side-by-side demo, zero-shot vs fine-tuned, on unseen video | window, optional MP4 |
 | 6 | `extra_analyses/` | Extra checks cited in the report (see `extra_analyses/README.md`), including false-positive types and recall by box size (`run_fp_breakdown.py`, about 15 minutes on the GPU), the fine-tuned models tested at the other input size (`run_cross_resolution.py`, about 30 minutes GPU + 1 hour CPU), and the zero-shot models on grayscale frames (`run_grayscale.py`, about 10 minutes GPU + 1 hour CPU) | `results/extra/` (e.g. `fp_breakdown.csv`, `recall_by_size.csv`, `fp_breakdown.png`, `cross_resolution.csv`, `cross_resolution_ci.csv`, `zeroshot_grayscale.csv`, `zeroshot_grayscale_ci.csv`, `grayscale_example.png`, `records/`) |
@@ -59,7 +59,7 @@ This writes `results/demo/ood_timing.csv`, the side-by-side images `ood_frame_1.
 
 ## Trained weights
 
-The weights of every run are in this repository at `runs/finetune/<run>/weights/best.pt` (and `last.pt`). The best configuration on validation is `C2_cctv_640`. Each run's exact training settings are in `runs/finetune/<run>/args.yaml`.
+The weights of every run are in this repository at `runs/finetune/<run>/weights/best.pt` (and `last.pt`). The model selected on validation is `C2_cctv_640` (labelled BEST in the code and some figures). Each run's exact training settings are in `runs/finetune/<run>/args.yaml`.
 
 ## Other files
 

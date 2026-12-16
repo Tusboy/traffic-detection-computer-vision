@@ -21,3 +21,7 @@ submission/
 
 # Sample image Ultralytics downloads during the environment check
 bus.jpg
+
+# Personal study notes, kept locally only
+results/zero_shot_expert_review.md
+results/zero_shot_explained_for_beginners.md
