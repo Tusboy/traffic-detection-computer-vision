@@ -127,8 +127,8 @@ def read_model(weights, imgsz=640):
 
 
 def fmt(shape):
-    c, h, w = shape
-    return f"{c}\n{h}×{w}"
+    c, h, w = shape                      # PyTorch order; the labels use H×W×C like the rest of the report
+    return f"{h}×{w}×{c}"
 
 
 # ----------------------------------------------------------------------------- main figure
@@ -222,14 +222,14 @@ def draw_architecture(weights, name, out_dir, input_image=None, imgsz=640):
         detail_c2psa(ax, 31, 1, 54, 31)
         detail_sppf(ax, 55, 16.5, 99, 31)
         detail_detect(ax, 55, 1, 99, 15.5, M, depthwise=True)
-        foot = ("Conv = Conv2d + BatchNorm2d + SiLU (stride 2 halves height and width). Labels: layer index, output channels, "
-                "height × width. C3k2 is used with n = 1 in YOLO11n; C3k inside it only where the yaml sets c3k=True (layers 6, 8, 22).")
+        foot = ("Conv = Conv2d + BatchNorm2d + SiLU (stride 2 halves height and width). Labels: layer index and output size, "
+                "height × width × channels. C3k2 is used with n = 1 in YOLO11n; C3k inside it only where the yaml sets c3k=True (layers 6, 8, 22).")
     else:
         detail_conv(ax, 1, 1, 24, 31)
         detail_c2f(ax, 25, 1, 54, 31)
         detail_sppf(ax, 55, 16.5, 99, 31)
         detail_detect(ax, 55, 1, 99, 15.5, M, depthwise=False)
-        foot = ("Labels: layer index, output channels, height × width. "
+        foot = ("Labels: layer index and output size, height × width × channels. "
                 "C2f repeats n = 1 (layers 2, 8) or 2 (layers 4, 6) bottlenecks in YOLOv8n; neck C2f blocks have no shortcut.")
     ax.text(50, -1.0, foot, ha="center", va="center", fontsize=8.5, color="#333333")
 
