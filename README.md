@@ -28,7 +28,7 @@ UA-DETRAC is not included in this repository: it is about 12 GB and its licence 
 
 Run everything from this folder.
 
-| Step | File | What it does | Main outputs |
+| Order | File | What it does | Main outputs |
 |---|---|---|---|
 | 1 | `prepare_test_set.ipynb` | Samples every 10th frame of the 40 test videos, writes YOLO labels and the test frame list | `work/detrac_yolo_eval/samples.csv` |
 | 2 | `finetune_yolo_uadetrac.ipynb` | Tasks 1 and 2: dataset analysis, leakage-free split, data pipeline, fine-tuning of all configurations, evaluation with bootstrap CIs, figures, error analysis, inference demo | `runs/finetune/`, `results/finetune/` |

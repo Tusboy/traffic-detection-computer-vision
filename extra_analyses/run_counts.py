@@ -1,4 +1,4 @@
-"""#3 scored small-GT counts (box protocol and 3-class protocol) and the MVI_40892 profile.
+"""Scored small-box counts (box protocol and 3-class protocol) and the MVI_40892 profile.
 
 Run from the project folder: python extra_analyses/run_counts.py   (a few minutes; CPU)
 Writes results/extra/small_box_counts.csv and MVI_40892_profile.csv."""
@@ -13,7 +13,7 @@ EXTRA = Path("results/extra"); EXTRA.mkdir(exist_ok=True)
 G = load_full()
 SMALL = G["SMALL_MAX"]; samples = G["test_samples"]; WEATHER = G["WEATHER"]
 
-# ---- #3: count from the label files, applying each protocol's own filters
+# ---- scored small-box counts: count from the label files, applying each protocol's own filters
 rows = []
 acc = {p: collections.defaultdict(lambda: [set(), 0, 0, 0]) for p in ("box", "3class")}
 for img_p, lbl_p, cond in samples:
@@ -47,7 +47,7 @@ df3.to_csv(EXTRA / "small_box_counts.csv", index=False)
 print(df3.to_string(index=False))
 print("cross-check with match records:", chk, "OK")
 
-# ---- #5 profile of MVI_40892
+# ---- profile of MVI_40892 (for the sensitivity without MVI_40892)
 from nbcode import load_boot
 B = load_boot()
 models = ["E0_yolov8n_zeroshot_640", "E0_yolo11n_zeroshot_640", "C0_default_640", "C2_cctv_640", "E0_yolov8n_zeroshot_960", "C3_default_960"]

@@ -1,4 +1,4 @@
-"""#5, #6, #7: paired bootstraps with the notebook's own compare(), run in parallel (13 jobs).
+"""Sensitivity without MVI_40892, H1 across seeds and zero-shot 960 px vs C0: paired bootstraps with the notebook's own compare(), run in parallel (13 jobs).
 
 Run from the project folder: python extra_analyses/run_boot.py
 Writes results/extra/boot_raw.json. CPU only; about 90 minutes with 13 processes. Then run collect.py."""
@@ -14,6 +14,7 @@ DROP = "MVI_40892"
 V8, V8_960, V11 = "E0_yolov8n_zeroshot_640", "E0_yolov8n_zeroshot_960", "E0_yolo11n_zeroshot_640"
 C0, C2, C3 = "C0_default_640", "C2_cctv_640", "C3_default_960"
 
+# item labels: "#5" = sensitivity without MVI_40892, "#6" = H1 across seeds, "#7" = zero-shot 960 px vs C0
 JOBS = [  # (item, name, A, B, condition or None, drop video?)
     ("#5", "H1 E0 v8n 640 -> C0", V8, C0, None, True),
     ("#5", "C0 -> C2", C0, C2, None, True),

@@ -1,4 +1,4 @@
-"""#4 effect of the ignored-region filter: prediction and GT counts before/after, and mAP with vs without the filter.
+"""Ignored-region effect: prediction and GT counts before/after, and mAP with vs without the filter.
 Predictions come from the notebook's own yolo_predictor (box protocol); evaluate() is the notebook's evaluator,
 fed with a predictor that replays the cached predictions.
 

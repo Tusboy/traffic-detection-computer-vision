@@ -1,4 +1,4 @@
-"""Assemble the #5, #6, #7 CSVs from boot_raw.json (new bootstraps) and the existing comparison CSVs (read-only).
+"""Assemble the CSVs for the sensitivity without MVI_40892, H1 across seeds and zero-shot 960 px vs C0 from boot_raw.json (new bootstraps) and the existing comparison CSVs (read-only).
 
 Run from the project folder: python extra_analyses/collect.py   (seconds; run after run_boot.py)
 Writes results/extra/sensitivity_drop_MVI_40892.csv, h1_seeds.csv, e0_960_vs_c0.csv."""
@@ -25,7 +25,7 @@ def orig(a, b, metric, cond):
     return r.iloc[0][COLS].to_dict(), "recomputed (40 videos)"
 
 
-# ---- #5
+# ---- sensitivity without MVI_40892
 rows = []
 for _, d in raw[(raw.item == "#5") & (raw.videos != "40")].iterrows():
     o, src = orig(d.A, d.B, d.metric, d.condition)
@@ -36,7 +36,7 @@ for _, d in raw[(raw.item == "#5") & (raw.videos != "40")].iterrows():
 d5 = pd.DataFrame(rows).sort_values(["comparison", "metric"])
 d5.to_csv(EXTRA / "sensitivity_drop_MVI_40892.csv", index=False)
 
-# ---- #6
+# ---- H1 across seeds
 s0 = cmp[(cmp.A == "E0_yolov8n_zeroshot_640") & (cmp.B == "C0_default_640")].assign(seed=0)
 s12 = raw[raw.item == "#6"].assign(seed=lambda x: x.B.map({"C0_default_640_s1": 1, "C0_default_640_s2": 2}))
 keep = ["seed", "A", "B", "metric", "A_point", "B_point", "diff", "diff_ci_lo", "diff_ci_hi", "significant"]
@@ -46,7 +46,7 @@ d6 = pd.concat([d6, pd.DataFrame([{"seed": "mean ± SD (3 seeds)", "metric": r.m
                                   for _, r in summ.iterrows()])])
 d6.to_csv(EXTRA / "h1_seeds.csv", index=False)
 
-# ---- #7
+# ---- zero-shot 960 px vs C0
 d7 = raw[raw.item == "#7"][["condition", "A", "B", "metric", "A_point", "B_point", "diff", "diff_ci_lo", "diff_ci_hi", "significant", "n_videos"]]
 d7 = d7.assign(order=d7.condition.map({"all": 0, "sunny": 1, "cloudy": 2, "rainy": 3, "night": 4})).sort_values(["order", "metric"]).drop(columns="order")
 d7.to_csv(EXTRA / "e0_960_vs_c0.csv", index=False)
