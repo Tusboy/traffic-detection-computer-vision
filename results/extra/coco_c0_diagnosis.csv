@@ -1,0 +1,36 @@
+model,image_set,images,measure,value
+E0_yolov8n_zeroshot_640,all 5000,5000,mAP50,0.5957581400871277
+E0_yolov8n_zeroshot_640,all 5000,5000,mAP50-95,0.3987627327442169
+E0_yolov8n_zeroshot_640,all 5000,5000,AP_small,0.17183302342891693
+E0_yolov8n_zeroshot_640,707 with vehicles,707,mAP50,0.6067413687705994
+E0_yolov8n_zeroshot_640,707 with vehicles,707,mAP50-95,0.40454980731010437
+E0_yolov8n_zeroshot_640,707 with vehicles,707,AP_small,0.17529141902923584
+C0_default_640,all 5000,5000,mAP50,0.01620671898126602
+C0_default_640,all 5000,5000,mAP50-95,0.007691607810556889
+C0_default_640,all 5000,5000,AP_small,0.010388915427029133
+C0_default_640,707 with vehicles,707,mAP50,0.07618846744298935
+C0_default_640,707 with vehicles,707,mAP50-95,0.03621050715446472
+C0_default_640,707 with vehicles,707,AP_small,0.02020272985100746
+E0_yolov8n_zeroshot_640,4293 vehicle-free,4293,detections at score >= 0.25,46.0
+E0_yolov8n_zeroshot_640,4293 vehicle-free,4293,detections per image,0.010715117633356627
+E0_yolov8n_zeroshot_640,4293 vehicle-free,4293,images with >= 1 detection,42.0
+E0_yolov8n_zeroshot_640,4293 vehicle-free,4293,detections predicted as car,27.0
+E0_yolov8n_zeroshot_640,4293 vehicle-free,4293,detections predicted as truck,15.0
+E0_yolov8n_zeroshot_640,4293 vehicle-free,4293,detections predicted as bus,4.0
+C0_default_640,4293 vehicle-free,4293,detections at score >= 0.25,5698.0
+C0_default_640,4293 vehicle-free,4293,detections per image,1.3272769624970884
+C0_default_640,4293 vehicle-free,4293,images with >= 1 detection,2585.0
+C0_default_640,4293 vehicle-free,4293,detections predicted as car,3091.0
+C0_default_640,4293 vehicle-free,4293,detections predicted as bus,2387.0
+C0_default_640,4293 vehicle-free,4293,detections predicted as others,125.0
+C0_default_640,4293 vehicle-free,4293,detections predicted as van,95.0
+E0_yolov8n_zeroshot_640,707 with vehicles,707,TP at score >= 0.25,1342.0
+E0_yolov8n_zeroshot_640,707 with vehicles,707,FP at score >= 0.25,395.0
+E0_yolov8n_zeroshot_640,707 with vehicles,707,FN at score >= 0.25,1273.0
+E0_yolov8n_zeroshot_640,707 with vehicles,707,precision at score >= 0.25,0.7725964306275187
+E0_yolov8n_zeroshot_640,707 with vehicles,707,recall at score >= 0.25,0.5131931166347993
+C0_default_640,707 with vehicles,707,TP at score >= 0.25,336.0
+C0_default_640,707 with vehicles,707,FP at score >= 0.25,1114.0
+C0_default_640,707 with vehicles,707,FN at score >= 0.25,2279.0
+C0_default_640,707 with vehicles,707,precision at score >= 0.25,0.2317241379310345
+C0_default_640,707 with vehicles,707,recall at score >= 0.25,0.12848948374760993
